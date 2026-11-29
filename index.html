@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sindrom Koroner Akut · Scroll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:wght@400;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --paper: #f3e7c9; --paper2: #faf2dc; --ink: #1b1a17; --teal: #2f6b6e;
+    --red: #b8392a; --mustard: #e2a93b; --sepia: #6f5233; --s: 0.5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    font-family: "Montserrat", sans-serif; color: var(--ink);
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(27, 26, 23, 0.10) 1.3px, transparent 1.8px);
+    background-size: 14px 14px;
+    overflow-x: hidden;
+  }
+
+  /* ---------- top progress ---------- */
+  .topbar { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 50; display: flex; align-items: center; gap: 16px; padding: 0 20px;
+    background: var(--ink); color: var(--paper2); font-family: "Space Mono", monospace; font-size: 13px; letter-spacing: 0.08em; }
+  .topbar .lbl { white-space: nowrap; }
+  .topbar .lbl b { color: var(--mustard); }
+  .topbar .track { flex: 1; height: 8px; background: rgba(250, 242, 220, 0.18); }
+  .topbar .fillp { height: 100%; background: var(--mustard); transform-origin: 0 50%; transform: scaleX(0); }
+
+  /* ---------- hero & outro ---------- */
+  .hero, .outro { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 10vh 8vw; position: relative; }
+  .kicker { font-family: "Space Mono", monospace; font-weight: 700; font-size: clamp(13px, 1.4vw, 22px); letter-spacing: 0.12em; color: var(--red); }
+  .h1 { font-family: "Archivo Black", sans-serif; font-size: clamp(54px, 9vw, 170px); line-height: 0.98; margin-top: 14px; }
+  .rule { height: 12px; background: var(--ink); margin-top: 34px; transform-origin: 0 50%; }
+  .toc { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 30px; font-family: "Space Mono", monospace; font-weight: 700; font-size: clamp(15px, 1.6vw, 28px); }
+  .toc b { color: var(--red); }
+  .hint { position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); text-align: center; font-family: "Space Mono", monospace; font-weight: 700; font-size: 15px; letter-spacing: 0.1em; }
+  .hint .arr { display: block; font-size: 30px; margin-top: 6px; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+
+  /* ---------- pinned stage: a 1920×1080 canvas scaled to fit ---------- */
+  .stage { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+  .canvas { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--s)); transform-origin: 50% 50%; }
+  .abs { position: absolute; }
+
+  #root-note { display: none; }
+
+  .vframe { left: 56px; top: 84px; width: 1080px; height: 608px; border: 6px solid var(--ink); box-shadow: 16px 16px 0 var(--ink); overflow: hidden; background: var(--ink); }
+  .vframe video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .strip { left: 56px; top: 736px; width: 1080px; height: 260px; display: flex; gap: 30px; }
+  .strip .no { flex: 0 0 230px; background: var(--mustard); border: 6px solid var(--ink); box-shadow: 12px 12px 0 var(--ink);
+    display: flex; align-items: center; justify-content: center; font-family: "Archivo Black", sans-serif; font-size: 150px; line-height: 1; }
+  .strip .nm { flex: 1; padding-top: 30px; }
+  .strip .sec { font-family: "Archivo Black", sans-serif; font-size: 92px; line-height: 1; }
+  .pcap { left: 316px; top: 900px; width: 820px; font-family: "Space Mono", monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.06em; color: var(--red); }
+
+  .band { left: 0; top: 330px; width: 1920px; height: 420px; z-index: 30;
+    background: var(--mustard); border-top: 8px solid var(--ink); border-bottom: 8px solid var(--ink);
+    display: flex; align-items: center; gap: 60px; padding-left: 150px; }
+  .band .num { font-family: "Archivo Black", sans-serif; font-size: 300px; line-height: 1; }
+  .band .ttl { font-family: "Archivo Black", sans-serif; font-size: 150px; line-height: 1; }
+  .band .sub { font-family: "Space Mono", monospace; font-weight: 700; font-size: 30px; margin-top: 16px; letter-spacing: 0.06em; }
+  .band .go { font-family: "Space Mono", monospace; font-weight: 700; font-size: 22px; margin-top: 26px; letter-spacing: 0.08em; color: var(--red); }
+
+  /* ---------- caption card ---------- */
+  .card { left: 1180px; top: 84px; width: 684px; height: 912px; z-index: 6; padding: 70px 44px 40px;
+    background-color: var(--paper2);
+    background-image: radial-gradient(rgba(27, 26, 23, 0.06) 1.2px, transparent 1.7px); background-size: 12px 12px;
+    border: 6px solid var(--ink); box-shadow: 16px 16px 0 var(--ink);
+    display: flex; flex-direction: column; gap: 20px; }
+  .tag { position: absolute; left: -6px; top: -6px; padding: 10px 18px; background: var(--mustard); border: 6px solid var(--ink);
+    font-family: "Space Mono", monospace; font-weight: 700; font-size: 20px; letter-spacing: 0.06em; }
+  h2 { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 46px; line-height: 1.05; }
+  h2 em, h3 em { font-style: normal; color: var(--red); }
+  .lead { font-size: 27px; line-height: 1.32; }
+  .mono { font-family: "Space Mono", monospace; font-weight: 700; letter-spacing: 0.04em; }
+  .small { font-size: 22px; line-height: 1.35; }
+  .muted { color: var(--sepia); }
+  .disp { font-family: "Archivo Black", sans-serif; font-weight: 400; }
+  .box { border: 4px solid var(--ink); padding: 14px 18px; background: var(--paper); }
+  .box.red { background: var(--red); color: var(--paper2); }
+  .box.teal { background: var(--teal); color: var(--paper2); }
+  .box.ink { background: var(--ink); color: var(--paper2); }
+  .box.mus { background: var(--mustard); }
+  .row { display: flex; align-items: center; gap: 16px; font-size: 26px; line-height: 1.25; }
+  .arrow { font-family: "Space Mono", monospace; font-weight: 700; font-size: 32px; }
+  .big { font-family: "Archivo Black", sans-serif; font-weight: 400; line-height: 0.95; font-variant-numeric: tabular-nums; }
+  .stat { display: flex; align-items: baseline; gap: 16px; }
+  .bar { position: relative; height: 32px; border: 4px solid var(--ink); background: var(--paper); }
+  .bar .fill { position: absolute; inset: 0; transform-origin: 0 50%; background: var(--red); transform: scaleX(0); }
+  .bar .fill.teal { background: var(--teal); } .bar .fill.mus { background: var(--mustard); } .bar .fill.ink { background: var(--ink); }
+  .barlab { display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; margin-bottom: 6px; }
+  .barlab .v { font-family: "Archivo Black", sans-serif; font-size: 32px; }
+  .spec { position: relative; height: 146px; }
+  .spec .grad { position: absolute; left: 0; right: 0; top: 52px; height: 40px; border: 4px solid var(--ink);
+    background: linear-gradient(90deg, var(--teal), var(--mustard) 50%, var(--red)); transform-origin: 0 50%; }
+  .spec .end { position: absolute; top: 102px; font-family: "Space Mono", monospace; font-weight: 700; font-size: 20px; }
+  .spec .chip { position: absolute; top: 0; padding: 4px 10px; border: 4px solid var(--ink); background: var(--paper2); font-family: "Archivo Black", sans-serif; font-size: 22px; }
+  .step { display: flex; align-items: center; gap: 14px; }
+  .step .n { flex: 0 0 50px; height: 50px; border: 4px solid var(--ink); background: var(--ink); color: var(--paper2);
+    display: flex; align-items: center; justify-content: center; font-family: "Archivo Black", sans-serif; font-size: 24px; }
+  .step .t { font-size: 26px; line-height: 1.25; }
+  .stamp { display: inline-block; align-self: flex-start; padding: 8px 16px; border: 5px solid var(--red); color: var(--red);
+    font-family: "Archivo Black", sans-serif; font-size: 26px; }
+  .branch { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .branch .box { font-size: 24px; line-height: 1.25; }
+  .branch .box .big { font-size: 38px; margin-top: 6px; }
+  .vrow { display: flex; align-items: center; gap: 22px; }
+  .vessel { flex: 0 0 230px; height: 102px; }
+
+  /* ---------- faktor risiko art panel ---------- */
+  .art { left: 56px; top: 84px; width: 1080px; height: 912px; z-index: 5; border: 6px solid var(--ink); background: var(--paper2);
+    box-shadow: 16px 16px 0 var(--ink); padding: 64px 60px; overflow: hidden; display: flex; flex-direction: column; gap: 26px; }
+  .art .burst { position: absolute; inset: 0; opacity: 0.5;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(27,26,23,0.06) 0deg 4deg, transparent 4deg 12deg); }
+  .art h3 { position: relative; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 46px; line-height: 1.05; }
+  .tiles { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; margin-top: 24px; }
+  .tile { height: 430px; border: 6px solid var(--ink); background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; padding: 26px 24px; box-shadow: 10px 10px 0 var(--ink); }
+  .tile .big { font-size: 130px; color: var(--red); }
+  .tile .lbl { font-family: "Archivo Black", sans-serif; font-size: 38px; line-height: 1.05; }
+  .tile .sm { font-size: 24px; line-height: 1.3; margin-top: 6px; }
+  .lock { position: relative; align-self: center; margin-top: 30px; }
+  .hbar { position: relative; }
+  .hbar .barlab { font-size: 28px; }
+  .hbar .bar { height: 52px; }
+  .patient { position: relative; height: 540px; border: 6px solid var(--ink); overflow: hidden; }
+  .patient img { position: absolute; left: -250px; top: -90px; width: 1440px; height: 810px; object-fit: cover; }
+  .eq { position: relative; display: flex; align-items: center; gap: 16px; }
+  .eq .box { font-size: 24px; line-height: 1.2; text-align: center; }
+  .eq .box b { display: block; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 32px; }
+  .check { display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 700; }
+  .check .bx { flex: 0 0 46px; height: 46px; border: 5px solid var(--ink); background: var(--teal); color: var(--paper2);
+    display: flex; align-items: center; justify-content: center; font-family: "Archivo Black", sans-serif; font-size: 26px; }
+
+  .outro .ref { margin-top: 34px; max-width: 900px; font-size: clamp(14px, 1.2vw, 18px); line-height: 1.5; color: var(--sepia); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="lbl" id="now"><b>SKA</b> · MULAI</div>
+  <div class="track"><div class="fillp" id="progress"></div></div>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="kicker hero-in">KARDIOVASKULAR · TINJAUAN SINGKAT</div>
+  <div class="h1 hero-in">Sindrom Koroner Akut</div>
+  <div class="rule hero-rule"></div>
+  <div class="toc hero-in"><span><b>01</b> Definisi</span><span><b>02</b> Epidemiologi</span><span><b>03</b> Etiologi</span><span><b>04</b> Faktor Risiko</span></div>
+  <div class="hint">SCROLL UNTUK MULAI<span class="arr">↓</span></div>
+</section>
+
+<!-- ================= 01 DEFINISI ================= -->
+<section class="stage" data-name="01 DEFINISI" data-video="media/definisi.mp4"><div class="canvas">
+  <div class="abs band"><div class="num">01</div><div><div class="ttl">Definisi</div><div class="sub">SPEKTRUM SKA · DIAGNOSIS KERJA vs AKHIR</div><div class="go">TERUS SCROLL ↓</div></div></div>
+  <div class="abs vframe"><video muted playsinline preload="auto"></video></div>
+  <div class="abs strip"><div class="no">01</div><div class="nm"><div class="sec">Definisi</div></div></div>
+
+  <div class="abs pcap">PANEL 1 · KASUS</div>
+  <div class="abs card" data-play="0-1.6">
+    <div class="tag">01 DEFINISI · PANEL 1</div>
+    <h2 class="it" data-at="0.3">Laki-laki, 48&nbsp;tahun</h2>
+    <div class="it lead" data-at="1.5">Nyeri dada <b>mendadak</b> saat mengangkat barang.</div>
+    <div class="it stat" data-at="4"><span class="big" style="font-size:110px;color:var(--red)">&gt;30</span><span class="lead"><b>menit</b>, tidak membaik dengan istirahat</span></div>
+    <div class="it box ink" data-at="7.5" style="margin-top:auto"><div class="mono small" style="color:var(--mustard)">PERTANYAAN PERTAMA</div><div class="disp" style="font-size:42px;line-height:1.08;margin-top:8px">Apakah ini sindrom koroner akut?</div></div>
+  </div>
+
+  <div class="abs pcap">PANEL 2 · SPEKTRUM SKA</div>
+  <div class="abs card" data-play="1.6-3.6">
+    <div class="tag">01 DEFINISI · PANEL 2</div>
+    <h2 class="it" data-at="0.3">SKA adalah <em>spektrum</em>, bukan satu penyakit</h2>
+    <div class="it spec" data-at="3">
+      <div class="grad"></div>
+      <div class="chip it" data-at="9" style="left:24px">APTS</div>
+      <div class="chip it" data-at="10" style="left:226px">NSTEMI</div>
+      <div class="chip it" data-at="11" style="left:452px">STEMI</div>
+      <div class="end" style="left:0">ISKEMIA</div>
+      <div class="end" style="right:0">NEKROSIS MIOKARD</div>
+    </div>
+    <div class="it box red" data-at="14"><div class="disp" style="font-size:38px">SKA ≠ infark miokard</div><div class="small" style="margin-top:6px">APTS = iskemia akut yang <b>belum</b> menimbulkan nekrosis.</div></div>
+    <div class="it lead" data-at="21">Tata laksana dimulai dari <b>presentasi klinis + EKG</b>, tanpa menunggu bukti nekrosis.</div>
+  </div>
+
+  <div class="abs pcap">PANEL 3 · DIAGNOSIS KERJA (EKG)</div>
+  <div class="abs card" data-play="3.6-5.4">
+    <div class="tag">01 DEFINISI · PANEL 3</div>
+    <h2 class="it" data-at="0.3">Diagnosis ditegakkan <em>dua kali</em></h2>
+    <div class="it mono small muted" data-at="2.5">TAHAP 1 · DIAGNOSIS KERJA</div>
+    <div class="it step" data-at="3.5"><div class="n">1</div><div class="t"><b>EKG</b> pada kontak medis pertama</div></div>
+    <div class="it step" data-at="6.5"><div class="n">?</div><div class="t">Perlu <b>reperfusi segera</b> atau tidak?</div></div>
+    <div class="it step" data-at="10.5"><div class="n">ST</div><div class="t">Elevasi segmen ST <b>persisten</b></div></div>
+    <div class="it row" data-at="13"><div class="box red disp" style="font-size:32px">STEMI</div><span class="arrow">→</span><div class="box teal" style="font-weight:700">Reperfusi segera</div></div>
+    <div class="it stamp" data-at="15.5" style="margin-top:auto">TANPA MENUNGGU TROPONIN</div>
+  </div>
+
+  <div class="abs pcap">PANEL 4 · DIAGNOSIS AKHIR (TROPONIN)</div>
+  <div class="abs card" data-play="5.4-7.2" style="gap:16px">
+    <div class="tag">01 DEFINISI · PANEL 4</div>
+    <h2 class="it" data-at="0.3" style="font-size:42px">Tanpa elevasi ST persisten → <em>NSTE-ACS</em></h2>
+    <div class="it mono small muted" data-at="4">TAHAP 2 · DIAGNOSIS AKHIR: TROPONIN + PEMERIKSAAN LAIN</div>
+    <div class="branch">
+      <div class="it box red" data-at="7.5">Troponin <b>naik</b><div class="big">NSTEMI</div></div>
+      <div class="it box teal" data-at="9.5">Troponin <b>tidak naik</b><div class="big">APTS</div></div>
+    </div>
+    <div class="it box mus small" data-at="12"><b>Bisa juga bukan SKA</b> → diagnosis kerja selalu dievaluasi ulang.</div>
+    <div class="it box ink small" data-at="19" style="margin-top:auto"><span class="mono" style="color:var(--mustard)">TROPONIN SENSITIVITAS TINGGI</span><div style="margin-top:6px">Nekrosis kecil kini terdeteksi: banyak kasus yang dulu APTS sekarang didiagnosis <b>NSTEMI</b>.</div></div>
+  </div>
+
+  <div class="abs pcap">RINGKASAN</div>
+  <div class="abs card" data-play="7.2-10" style="gap:28px">
+    <div class="tag">01 DEFINISI · RINGKASAN</div>
+    <h2 class="it" data-at="0.3">Singkatnya</h2>
+    <div class="it box ink" data-at="1"><div class="mono" style="color:var(--mustard);font-size:24px">EKG MENJAWAB</div><div class="disp" style="font-size:42px;line-height:1.1;margin-top:8px">Perlu reperfusi atau tidak?</div></div>
+    <div class="it box red" data-at="3.5"><div class="mono" style="font-size:24px">TROPONIN MENJAWAB</div><div class="disp" style="font-size:42px;line-height:1.1;margin-top:8px">Apa yang sebenarnya terjadi di miokardium?</div></div>
+  </div>
+</div></section>
+
+<!-- ================= 02 EPIDEMIOLOGI ================= -->
+<section class="stage" data-name="02 EPIDEMIOLOGI" data-video="media/epidemiologi.mp4"><div class="canvas">
+  <div class="abs band"><div class="num">02</div><div><div class="ttl">Epidemiologi</div><div class="sub">DUNIA · INDONESIA · CELAH TATA LAKSANA</div><div class="go">TERUS SCROLL ↓</div></div></div>
+  <div class="abs vframe"><video muted playsinline preload="auto"></video></div>
+  <div class="abs strip"><div class="no">02</div><div class="nm"><div class="sec">Epidemiologi</div></div></div>
+
+  <div class="abs pcap">PANEL 1 · DUNIA</div>
+  <div class="abs card" data-play="0-2">
+    <div class="tag">02 EPIDEMIOLOGI · PANEL 1</div>
+    <h2 class="it" data-at="0.3">Penyebab kematian <em>nomor satu</em> di dunia</h2>
+    <div class="it mono small muted" data-at="1.5">PENYAKIT JANTUNG ISKEMIK · 2023</div>
+    <div class="it" data-at="4"><span class="big count" data-to="9.5" data-dec="1" style="font-size:160px;color:var(--red)">9,5</span><div class="lead"><b>juta kematian</b></div></div>
+    <div class="it row" data-at="7"><span class="big" style="font-size:70px;color:var(--teal)">16%</span><span>dari seluruh kematian</span></div>
+    <div class="it box ink" data-at="10" style="margin-top:auto"><span class="big" style="font-size:54px;color:var(--mustard)">+3 juta</span><div class="small" style="margin-top:6px">sejak tahun 2000: kenaikan terbesar di antara semua penyebab kematian</div></div>
+  </div>
+
+  <div class="abs pcap">PANEL 2 · INDONESIA</div>
+  <div class="abs card" data-play="2-4.2" style="gap:18px">
+    <div class="tag">02 EPIDEMIOLOGI · PANEL 2</div>
+    <h2 class="it" data-at="0.3">Indonesia</h2>
+    <div class="it row" data-at="1.5"><span class="big" style="font-size:78px;color:var(--red)">#2</span><span>penyebab kematian kardiovaskular, <b>setelah stroke</b></span></div>
+    <div class="it" data-at="5.5">
+      <div class="mono small muted" style="margin-bottom:8px">PREVALENSI · LAKI-LAKI ≈ 2× PEREMPUAN</div>
+      <div class="barlab"><span>Laki-laki</span><span class="v">≈2×</span></div>
+      <div class="bar"><div class="fill" data-v="0.95"></div></div>
+      <div class="barlab" style="margin-top:10px"><span>Perempuan</span><span class="v">1×</span></div>
+      <div class="bar"><div class="fill teal" data-v="0.5"></div></div>
+    </div>
+    <div class="it box" data-at="10" style="margin-top:auto">
+      <div class="mono small muted">BIAYA PENYAKIT KATASTROPIK JKN 2023</div>
+      <div class="barlab" style="margin-top:8px"><span><b>Kardiovaskular</b> Rp22,8 T</span><span class="v" style="color:var(--red)">≈ 2/3</span></div>
+      <div class="bar"><div class="fill" data-v="0.655"></div></div>
+      <div class="small muted" style="margin-top:6px">dari total Rp34,8 triliun</div>
+    </div>
+  </div>
+
+  <div class="abs pcap">PANEL 3 · CELAH TATA LAKSANA</div>
+  <div class="abs card" data-play="4.2-7.2">
+    <div class="tag">02 EPIDEMIOLOGI · PANEL 3</div>
+    <h2 class="it" data-at="0.3">Celah <em>tata laksana</em></h2>
+    <div class="it mono small muted" data-at="2.5">REGISTRI SKA JAKARTA 2014–2015</div>
+    <div class="it row" data-at="4"><span class="big count" data-to="46" data-dec="0" data-suffix="%" style="font-size:120px;color:var(--red)">46%</span><span>pasien STEMI <b>tidak mendapat reperfusi</b>, hampir separuhnya</span></div>
+    <div class="it" data-at="10" style="margin-top:auto">
+      <div class="mono small muted" style="margin-bottom:8px">MORTALITAS RUMAH SAKIT</div>
+      <div class="barlab"><span>Tanpa reperfusi</span><span class="v" style="color:var(--red)">9,1%</span></div>
+      <div class="bar"><div class="fill" data-v="0.91"></div></div>
+      <div class="barlab" style="margin-top:12px"><span>PCI primer</span><span class="v" style="color:var(--teal)">3,2%</span></div>
+      <div class="bar"><div class="fill teal" data-v="0.32"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= 03 ETIOLOGI ================= -->
+<section class="stage" data-name="03 ETIOLOGI" data-video="media/etiologi.mp4"><div class="canvas">
+  <div class="abs band"><div class="num">03</div><div><div class="ttl">Etiologi</div><div class="sub">ATEROTROMBOSIS · DISRUPSI PLAK</div><div class="go">TERUS SCROLL ↓</div></div></div>
+  <div class="abs vframe"><video muted playsinline preload="auto"></video></div>
+  <div class="abs strip"><div class="no">03</div><div class="nm"><div class="sec">Etiologi</div></div></div>
+
+  <div class="abs pcap">PANEL 1 · ATEROTROMBOSIS</div>
+  <div class="abs card" data-play="0-0.6" style="gap:16px">
+    <div class="tag">03 ETIOLOGI · PANEL 1</div>
+    <h2 class="it" data-at="0.3">IM tipe 1 = <em>aterotrombosis</em></h2>
+    <div class="it lead" data-at="3">Sebagian besar SKA. Prosesnya <b>dua fase</b>:</div>
+    <div class="it box" data-at="5">
+      <div class="mono small" style="color:var(--teal)">FASE KRONIK · BERTAHUN-TAHUN</div>
+      <div class="step it" data-at="6.5" style="margin-top:12px"><div class="n">1</div><div class="t">Disfungsi endotel</div></div>
+      <div class="step it" data-at="7.5" style="margin-top:10px"><div class="n">2</div><div class="t">Retensi LDL di intima</div></div>
+      <div class="step it" data-at="8.5" style="margin-top:10px"><div class="n">3</div><div class="t">Inflamasi → <b>plak</b></div></div>
+    </div>
+    <div class="it box red" data-at="12.5" data-play="0.6-1.7">
+      <div class="mono small">FASE AKUT</div>
+      <div class="disp" style="font-size:32px;line-height:1.15;margin-top:8px">Disrupsi plak → trombus di atasnya</div>
+    </div>
+  </div>
+
+  <div class="abs pcap">PANEL 2 · DISRUPSI PLAK</div>
+  <div class="abs card" data-play="1.7-2.2" style="gap:18px">
+    <div class="tag">03 ETIOLOGI · PANEL 2</div>
+    <h2 class="it" data-at="0.3">Tiga mekanisme <em>disrupsi plak</em></h2>
+    <div class="it" data-at="2.5">
+      <div class="barlab"><span><b>Ruptur plak</b></span><span class="v" style="color:var(--red)">43,7%</span></div>
+      <div class="bar"><div class="fill" data-v="0.874"></div></div>
+      <div class="small muted" style="margin-top:6px">Tudung fibrosa tipis robek di atas inti lipid</div>
+    </div>
+    <div class="it" data-at="8.5" data-play="2.2-2.7">
+      <div class="barlab"><span><b>Erosi plak</b></span><span class="v" style="color:var(--teal)">31%</span></div>
+      <div class="bar"><div class="fill teal" data-v="0.62"></div></div>
+      <div class="small muted" style="margin-top:6px">Endotel hilang, tudung masih utuh &amp; lebih tebal</div>
+    </div>
+    <div class="it" data-at="14.5" data-play="2.7-3.8">
+      <div class="barlab"><span><b>Nodul kalsifikasi</b></span><span class="v">7,9%</span></div>
+      <div class="bar"><div class="fill ink" data-v="0.158"></div></div>
+    </div>
+    <div class="it box mus small" data-at="18.5" style="margin-top:auto"><b>Tidak semua SKA</b> berasal dari plak bertudung tipis.</div>
+  </div>
+
+  <div class="abs pcap">PANEL 3 · SUMBATAN TOTAL</div>
+  <div class="abs card" data-play="3.8-5.2" style="gap:30px">
+    <div class="tag">03 ETIOLOGI · PANEL 3</div>
+    <h2 class="it" data-at="0.3">Derajat sumbatan menghubungkan patologi dengan <em>EKG</em></h2>
+    <div class="it vrow" data-at="3">
+      <svg class="vessel" viewBox="0 0 250 110"><rect x="4" y="14" width="242" height="82" rx="40" fill="#e9c9a8" stroke="#1b1a17" stroke-width="6"/><rect x="4" y="34" width="242" height="42" fill="#b8392a"/><path d="M100 17 C120 12 150 12 160 17 L160 93 C150 98 120 98 100 93 Z" fill="#3a2a22"/><rect x="4" y="14" width="242" height="82" rx="40" fill="none" stroke="#1b1a17" stroke-width="6"/></svg>
+      <div><div class="mono small muted">SUMBATAN TOTAL</div><div class="big" style="font-size:58px;color:var(--red)">STEMI</div></div>
+    </div>
+    <div class="it lead" data-at="4.5" style="margin-top:auto">Trombus yang menyumbat arteri <b>secara total</b> umumnya menghasilkan STEMI.</div>
+  </div>
+
+  <div class="abs pcap">PANEL 4 · SUMBATAN PARSIAL</div>
+  <div class="abs card" data-play="5.2-7" style="gap:30px">
+    <div class="tag">03 ETIOLOGI · PANEL 4</div>
+    <h2 class="it" data-at="0.2">Derajat sumbatan menghubungkan patologi dengan <em>EKG</em></h2>
+    <div class="vrow" style="opacity:0.4">
+      <svg class="vessel" viewBox="0 0 250 110"><rect x="4" y="14" width="242" height="82" rx="40" fill="#e9c9a8" stroke="#1b1a17" stroke-width="6"/><rect x="4" y="34" width="242" height="42" fill="#b8392a"/><path d="M100 17 C120 12 150 12 160 17 L160 93 C150 98 120 98 100 93 Z" fill="#3a2a22"/><rect x="4" y="14" width="242" height="82" rx="40" fill="none" stroke="#1b1a17" stroke-width="6"/></svg>
+      <div><div class="mono small muted">SUMBATAN TOTAL</div><div class="big" style="font-size:58px;color:var(--red)">STEMI</div></div>
+    </div>
+    <div class="it vrow" data-at="0.6">
+      <svg class="vessel" viewBox="0 0 250 110"><rect x="4" y="14" width="242" height="82" rx="40" fill="#e9c9a8" stroke="#1b1a17" stroke-width="6"/><rect x="4" y="34" width="242" height="42" fill="#b8392a"/><path d="M100 17 C120 12 150 12 160 17 L160 52 C150 60 120 60 100 52 Z" fill="#3a2a22"/><rect x="4" y="14" width="242" height="82" rx="40" fill="none" stroke="#1b1a17" stroke-width="6"/></svg>
+      <div><div class="mono small muted">PARSIAL / SEMENTARA</div><div class="big" style="font-size:58px;color:var(--teal)">NSTE-ACS</div></div>
+    </div>
+    <div class="it lead" data-at="1.2" style="margin-top:auto">Sumbatan <b>parsial atau sementara</b> menghasilkan NSTE-ACS.</div>
+  </div>
+</div></section>
+
+<!-- ================= 04 FAKTOR RISIKO (graphics only) ================= -->
+<section class="stage" data-name="04 FAKTOR RISIKO"><div class="canvas">
+  <div class="abs band"><div class="num">04</div><div><div class="ttl">Faktor Risiko</div><div class="sub">TIDAK BISA DIUBAH · BISA DIUBAH · PEMICU AKUT</div><div class="go">TERUS SCROLL ↓</div></div></div>
+
+  <div class="abs art" data-pair="1">
+    <div class="burst"></div>
+    <h3 class="it" data-at="0.3">Tidak bisa diubah</h3>
+    <div class="tiles">
+      <div class="tile it" data-at="1.5"><div class="big">01</div><div><div class="lbl">Usia</div></div></div>
+      <div class="tile it" data-at="2.5"><div class="big">02</div><div><div class="lbl">Laki-laki</div><div class="sm">jenis kelamin</div></div></div>
+      <div class="tile it" data-at="3.5"><div class="big">03</div><div><div class="lbl">Riwayat keluarga</div><div class="sm">penyakit kardiovaskular prematur</div></div></div>
+    </div>
+    <div class="it stamp lock" data-at="6" style="font-size:36px">TETAP · TIDAK BISA DIMODIFIKASI</div>
+  </div>
+  <div class="abs card" data-pair="1">
+    <div class="tag">04 FAKTOR RISIKO · PANEL 1</div>
+    <h2 class="it" data-at="0.5">Faktor risiko yang <em>tidak bisa diubah</em></h2>
+    <div class="it lead" data-at="2">Usia, jenis kelamin laki-laki, dan riwayat keluarga penyakit kardiovaskular <b>prematur</b>.</div>
+    <div class="it box ink" data-at="7" style="margin-top:auto">
+      <div class="mono small" style="color:var(--mustard)">PREMATUR = KEJADIAN PADA KERABAT</div>
+      <div class="row" style="margin-top:12px;color:var(--paper2)"><span class="big" style="font-size:62px;color:var(--mustard)">&lt;55</span><span>tahun pada laki-laki</span></div>
+      <div class="row" style="margin-top:8px;color:var(--paper2)"><span class="big" style="font-size:62px;color:var(--mustard)">&lt;65</span><span>tahun pada perempuan</span></div>
+    </div>
+  </div>
+
+  <div class="abs art" data-pair="2" style="gap:24px">
+    <div class="burst"></div>
+    <h3 class="it" data-at="0.3">INTERHEART: kontribusi terbesar</h3>
+    <div class="it mono small muted" data-at="0.8" style="position:relative">POPULATION ATTRIBUTABLE RISK (%) · INFARK MIOKARD PERTAMA</div>
+    <div class="hbar it" data-at="10"><div class="barlab"><span><b>ApoB/ApoA1 tinggi</b></span><span class="v" style="color:var(--red)">49,2%</span></div><div class="bar"><div class="fill" data-v="0.984"></div></div></div>
+    <div class="hbar it" data-at="12"><div class="barlab"><span><b>Merokok</b></span><span class="v">35,7%</span></div><div class="bar"><div class="fill ink" data-v="0.714"></div></div></div>
+    <div class="hbar it" data-at="13.5"><div class="barlab"><span><b>Faktor psikososial</b></span><span class="v">32,5%</span></div><div class="bar"><div class="fill mus" data-v="0.65"></div></div></div>
+    <div class="hbar it" data-at="15"><div class="barlab"><span><b>Obesitas abdominal</b></span><span class="v">20,1%</span></div><div class="bar"><div class="fill teal" data-v="0.402"></div></div></div>
+    <div class="hbar it" data-at="16.5"><div class="barlab"><span><b>Hipertensi</b></span><span class="v">17,9%</span></div><div class="bar"><div class="fill teal" data-v="0.358"></div></div></div>
+  </div>
+  <div class="abs card" data-pair="2">
+    <div class="tag">04 FAKTOR RISIKO · PANEL 2</div>
+    <h2 class="it" data-at="0.5">Sebagian besar <em>bisa diubah</em></h2>
+    <div class="it mono small muted" data-at="2.5">STUDI INTERHEART · 52 NEGARA</div>
+    <div class="it lead" data-at="3.5"><b>9 faktor</b> yang dapat dimodifikasi menjelaskan risiko infark miokard pertama:</div>
+    <div class="it row" data-at="6" style="gap:30px">
+      <div><span class="big count" data-to="90" data-dec="0" data-suffix="%" style="font-size:104px;color:var(--red)">90%</span><div class="lead">laki-laki</div></div>
+      <div><span class="big count" data-to="94" data-dec="0" data-suffix="%" style="font-size:104px;color:var(--teal)">94%</span><div class="lead">perempuan</div></div>
+    </div>
+  </div>
+
+  <div class="abs art" data-pair="3" style="gap:28px">
+    <div class="burst"></div>
+    <h3 class="it" data-at="0.3">Pemicu akut · 1 jam sebelum onset</h3>
+    <div class="it mono small muted" data-at="0.8" style="position:relative">ODDS RATIO INFARK MIOKARD (OR 1 = TANPA PEMICU)</div>
+    <div class="hbar it" data-at="9"><div class="barlab"><span><b>Aktivitas fisik berat</b></span><span class="v">OR 2,31</span></div><div class="bar"><div class="fill mus" data-v="0.66"></div></div></div>
+    <div class="hbar it" data-at="12.5"><div class="barlab"><span><b>Marah / stres emosional</b></span><span class="v">OR 2,44</span></div><div class="bar"><div class="fill teal" data-v="0.697"></div></div></div>
+    <div class="hbar it" data-at="16.5"><div class="barlab"><span><b>Keduanya bersamaan</b></span><span class="v" style="color:var(--red)">OR 3,05</span></div><div class="bar"><div class="fill" data-v="0.871"></div></div></div>
+    <div class="it small muted" data-at="9.1" style="position:relative">Skala bar: OR 0 – 3,5</div>
+  </div>
+  <div class="abs card" data-pair="3">
+    <div class="tag">04 FAKTOR RISIKO · PANEL 3</div>
+    <h2 class="it" data-at="0.5">Mengapa plak pecah <em>saat itu</em>?</h2>
+    <div class="it box" data-at="2"><div class="mono small" style="color:var(--teal)">FAKTOR RISIKO</div><div class="lead" style="margin-top:6px">menjelaskan mengapa <b>plak terbentuk</b></div></div>
+    <div class="it box red" data-at="5"><div class="mono small">PEMICU AKUT</div><div class="lead" style="margin-top:6px">sering menjelaskan mengapa <b>plak pecah</b> pada saat tertentu</div></div>
+    <div class="it lead" data-at="16.6" style="margin-top:auto">Bila keduanya terjadi bersamaan, OR mencapai <b style="color:var(--red)">3,05</b>.</div>
+  </div>
+
+  <div class="abs art" data-pair="4" style="gap:28px">
+    <div class="burst"></div>
+    <h3 class="it" data-at="0.3">Kembali ke pasien kita</h3>
+    <div class="it patient" data-at="0.8"><img src="media/pasien.png" alt="Pasien memegang dada setelah mengangkat kardus" /></div>
+    <div class="eq">
+      <div class="it box teal" data-at="3" style="flex:1">Faktor risiko bertahun-tahun<b>PLAK</b></div>
+      <span class="it arrow" data-at="4">+</span>
+      <div class="it box mus" data-at="4.5" style="flex:1">Mengangkat barang berat<b>PEMICU</b></div>
+      <span class="it arrow" data-at="6">=</span>
+      <div class="it box red" data-at="6.5" style="flex:0.8"><b>SKA</b></div>
+    </div>
+  </div>
+  <div class="abs card" data-pair="4" style="gap:26px">
+    <div class="tag">04 FAKTOR RISIKO · PANEL 4</div>
+    <h2 class="it" data-at="0.5">Pencegahan</h2>
+    <div class="it lead" data-at="8">Sebagian besar faktor risikonya <b>bisa dimodifikasi</b>. Pencegahan bertumpu pada:</div>
+    <div class="it check" data-at="12"><div class="bx">✓</div>Kontrol tekanan darah</div>
+    <div class="it check" data-at="13"><div class="bx">✓</div>Terapi lipid</div>
+    <div class="it check" data-at="14"><div class="bx">✓</div>Berhenti merokok</div>
+    <div class="it check" data-at="15"><div class="bx">✓</div>Perbaikan gaya hidup</div>
+  </div>
+</div></section>
+
+<!-- ================= OUTRO ================= -->
+<section class="outro">
+  <div class="kicker out-in">SELESAI</div>
+  <div class="h1 out-in" style="font-size:clamp(46px,7.5vw,140px)">Sindrom Koroner Akut</div>
+  <div class="rule out-rule"></div>
+  <div class="toc out-in"><span><b>EKG</b> → perlu reperfusi?</span><span><b>Troponin</b> → apa yang terjadi di miokardium?</span></div>
+</section>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- fit the 1920×1080 canvas into the viewport ---------- */
+function fit() {
+  const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  document.documentElement.style.setProperty("--s", s.toFixed(4));
+}
+fit();
+window.addEventListener("resize", fit);
+
+/* ---------- hero (plays on load) ---------- */
+gsap.timeline({ defaults: { ease: "power3.out" } })
+  .from(".hero-in", { y: 50, autoAlpha: 0, duration: 0.8, stagger: 0.15 })
+  .from(".hero-rule", { scaleX: 0, duration: 0.9, ease: "power3.inOut" }, 0.3)
+  .from(".hint", { autoAlpha: 0, duration: 0.6 }, 1);
+
+/* ---------- page progress ---------- */
+gsap.to("#progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: 0, end: "max", scrub: 0.3 } });
+
+/* ---------- helpers ---------- */
+const U = { scrub: 1.4, enter: 0.7, item: 0.6, gap: 0.25, hold: 1.0, exit: 0.6 };
+const range = (s) => s.split("-").map(Number);
+const fmt = (v, dec, suf) => v.toFixed(dec).replace(".", ",") + (suf || "");
+const byAt = (a, b) => parseFloat(a.dataset.at || 0) - parseFloat(b.dataset.at || 0);
+
+// scrub the video's currentTime from a to b as a timeline tween
+function videoTween(tl, video, state, from, to, pos) {
+  tl.fromTo(state, { t: from }, {
+    t: to, duration: U.scrub, ease: "none",
+    onUpdate: () => { if (video && Math.abs(video.currentTime - state.t) > 0.01) video.currentTime = state.t; },
+  }, pos);
+}
+
+// reveal one item (+ its bars / counters / gradient)
+function revealItem(tl, it) {
+  if (it.classList.contains("stamp")) {
+    tl.fromTo(it, { scale: 1.6, autoAlpha: 0, rotation: -3 }, { scale: 1, autoAlpha: 1, rotation: -3, duration: U.item, ease: "back.out(2)" });
+  } else {
+    tl.fromTo(it, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: U.item, ease: "power2.out" });
+  }
+  const pos = "<0.15";
+  it.querySelectorAll(":scope > .bar .fill, :scope > .barlab ~ .bar .fill, .bar .fill").forEach((f) => {
+    if (f.closest(".it") !== it) return;
+    tl.fromTo(f, { scaleX: 0 }, { scaleX: parseFloat(f.dataset.v || 1), duration: U.item * 1.6, ease: "power2.out" }, pos);
+  });
+  it.querySelectorAll(".grad").forEach((g) => tl.fromTo(g, { scaleX: 0 }, { scaleX: 1, duration: U.item * 1.6, ease: "power2.inOut" }, pos));
+  it.querySelectorAll(".count").forEach((c) => {
+    const to = parseFloat(c.dataset.to), dec = parseInt(c.dataset.dec || 0, 10), suf = c.dataset.suffix || "";
+    const p = { v: 0 };
+    tl.fromTo(p, { v: 0 }, { v: to, duration: U.item * 1.8, ease: "power1.out", onUpdate: () => { c.textContent = fmt(p.v, dec, suf); } }, pos);
+  });
+}
+
+/* ---------- build one scrubbed, pinned timeline per section ---------- */
+const stages = gsap.utils.toArray(".stage");
+stages.forEach((stage, si) => {
+  const canvas = stage.querySelector(".canvas");
+  const video = stage.querySelector("video");
+  const state = { t: 0 };
+  if (video) {
+    const src = stage.dataset.video;
+    // http(s): buffer the whole clip so scroll-seeking is instant; file://: plain src
+    if (location.protocol.startsWith("http")) {
+      fetch(src).then((r) => r.blob()).then((b) => { video.src = URL.createObjectURL(b); }).catch(() => { video.src = src; });
+    } else { video.src = src; }
+  }
+
+  const band = canvas.querySelector(".band");
+  const frameEls = canvas.querySelectorAll(".vframe, .strip");
+  const cards = gsap.utils.toArray(canvas.querySelectorAll(".card"));
+  const pcaps = gsap.utils.toArray(canvas.querySelectorAll(".pcap"));
+  const arts = gsap.utils.toArray(canvas.querySelectorAll(".art"));
+
+  // initial states
+  gsap.set([...cards, ...pcaps, ...arts], { autoAlpha: 0 });
+  gsap.set(canvas.querySelectorAll(".it"), { autoAlpha: 0 });
+  gsap.set(frameEls, { autoAlpha: 0 });
+
+  const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+  // intro band slides away, frame + strip arrive
+  tl.to(band, { duration: 0.6 }) // brief hold so the title reads
+    .to(band, { xPercent: 105, duration: 1.2, ease: "power2.in" })
+    .fromTo(frameEls, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: U.enter, stagger: 0.15 }, "-=0.5");
+
+  cards.forEach((card, ci) => {
+    const pair = card.dataset.pair ? canvas.querySelector(`.art[data-pair="${card.dataset.pair}"]`) : null;
+    const pcap = pcaps[ci];
+    tl.addLabel(`p${ci}`);
+
+    // panel enter: card (+ art) slides in while the video scrubs to this panel
+    const enterAt = tl.duration();
+    if (pcap) tl.fromTo(pcap, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: U.enter }, enterAt);
+    tl.fromTo(card, { x: 140, rotation: 1.2, autoAlpha: 0 }, { x: 0, rotation: 0, autoAlpha: 1, duration: U.enter, ease: "power3.out" }, enterAt);
+    if (pair) tl.fromTo(pair, { x: -140, rotation: -1.2, autoAlpha: 0 }, { x: 0, rotation: 0, autoAlpha: 1, duration: U.enter, ease: "power3.out" }, enterAt);
+    if (video && card.dataset.play) {
+      const [a, b] = range(card.dataset.play);
+      videoTween(tl, video, state, a, b, enterAt);
+    }
+
+    // items one by one (card + paired art merged, ordered by narration time)
+    const items = [...card.querySelectorAll(".it"), ...(pair ? pair.querySelectorAll(".it") : [])].sort(byAt);
+    items.forEach((it) => {
+      if (video && it.dataset.play) {
+        const [a, b] = range(it.dataset.play);
+        videoTween(tl, video, state, a, b, `+=${U.gap}`);
+      }
+      tl.to({}, { duration: U.gap });
+      revealItem(tl, it);
+    });
+    tl.to({}, { duration: U.hold });
+
+    // panel exit (the last panel of a section stays while the section unpins)
+    if (ci < cards.length - 1) {
+      const exitAt = tl.duration();
+      tl.to(card, { y: 40, autoAlpha: 0, duration: U.exit, ease: "power2.in" }, exitAt);
+      if (pair) tl.to(pair, { y: 40, autoAlpha: 0, duration: U.exit, ease: "power2.in" }, exitAt);
+      if (pcap) tl.to(pcap, { y: -14, autoAlpha: 0, duration: U.exit * 0.7, ease: "power2.in" }, exitAt);
+    }
+  });
+
+  const unit = () => window.innerHeight * 0.16; // scroll distance per timeline second
+  ScrollTrigger.create({
+    trigger: stage,
+    start: "top top",
+    end: () => "+=" + Math.round(tl.duration() * unit()),
+    pin: true,
+    scrub: 0.6,
+    animation: tl,
+    invalidateOnRefresh: true,
+    onToggle: (self) => { if (self.isActive) document.getElementById("now").innerHTML = `<b>SKA</b> · ${stage.dataset.name}`; },
+  });
+});
+
+/* ---------- outro ---------- */
+gsap.timeline({ scrollTrigger: { trigger: ".outro", start: "top 70%", toggleActions: "play none none reverse" } })
+  .from(".out-in", { y: 50, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: "power3.out" })
+  .from(".out-rule", { scaleX: 0, duration: 0.9, ease: "power3.inOut" }, 0.3);
+ScrollTrigger.create({ trigger: ".outro", start: "top center", onEnter: () => (document.getElementById("now").innerHTML = "<b>SKA</b> · SELESAI"),
+  onLeaveBack: () => (document.getElementById("now").innerHTML = "<b>SKA</b> · 04 FAKTOR RISIKO") });
+
+document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+</script>
+</body>
+</html>
