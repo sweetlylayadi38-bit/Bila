@@ -496,16 +496,24 @@ function revealItem(tl, it) {
 
 /* ---------- build one scrubbed, pinned timeline per section ---------- */
 const stages = gsap.utils.toArray(".stage");
+let blobQueue = Promise.resolve(); // download clips one at a time, in section order
 stages.forEach((stage, si) => {
   const canvas = stage.querySelector(".canvas");
   const video = stage.querySelector("video");
   const state = { t: 0 };
   if (video) {
     const src = stage.dataset.video;
-    // http(s): buffer the whole clip so scroll-seeking is instant; file://: plain src
+    // poster first, so the frame is never black while the clip loads
+    video.poster = src.replace(/\.mp4$/, ".jpg");
+    // stream right away; once the whole clip is buffered, swap to a blob for instant scroll-seeking
+    video.src = src;
+    // re-apply the scrubbed position whenever a source (re)loads
+    video.addEventListener("loadedmetadata", () => { video.currentTime = state.t; });
     if (location.protocol.startsWith("http")) {
-      fetch(src).then((r) => r.blob()).then((b) => { video.src = URL.createObjectURL(b); }).catch(() => { video.src = src; });
-    } else { video.src = src; }
+      blobQueue = blobQueue.then(() => fetch(src)).then((r) => (r.ok ? r.blob() : null))
+        .then((b) => { if (b) video.src = URL.createObjectURL(b); })
+        .catch(() => {});
+    }
   }
 
   const band = canvas.querySelector(".band");
