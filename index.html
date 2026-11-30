@@ -39,6 +39,10 @@
   .rule { height: 12px; background: var(--ink); margin-top: 34px; transform-origin: 0 50%; }
   .toc { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 30px; font-family: "Space Mono", monospace; font-weight: 700; font-size: clamp(15px, 1.6vw, 28px); }
   .toc b { color: var(--red); }
+  .refs { margin-top: 30px; font-family: "Space Mono", monospace; }
+  .refs-h { font-weight: 700; font-size: clamp(15px, 1.6vw, 28px); color: var(--red); margin-bottom: 14px; }
+  .refs ol { margin: 0; padding-left: 2.2em; font-size: clamp(12px, 1vw, 17px); line-height: 1.55; text-align: left; }
+  .refs li { margin-bottom: 8px; overflow-wrap: anywhere; }
   .hint { position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); text-align: center; font-family: "Space Mono", monospace; font-weight: 700; font-size: 15px; letter-spacing: 0.1em; }
   .hint .arr { display: block; font-size: 30px; margin-top: 6px; animation: bob 1.4s ease-in-out infinite; }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
@@ -437,7 +441,32 @@
   <div class="kicker out-in">SELESAI</div>
   <div class="h1 out-in" style="font-size:clamp(46px,7.5vw,140px)">Sindrom Koroner Akut</div>
   <div class="rule out-rule"></div>
-  <div class="toc out-in"><span><b>EKG</b> → perlu reperfusi?</span><span><b>Troponin</b> → apa yang terjadi di miokardium?</span></div>
+  <div class="refs out-in">
+    <div class="refs-h">Referensi:</div>
+    <ol>
+      <li>World Health Organization. The top 10 causes of death [Internet]. Geneva: WHO; 2026 [dikutip 29 Nov 2026]. Tersedia dari: https://www.who.int/news-room/fact-sheets/detail/the-top-10-causes-of-death</li>
+      <li>Muharram FR, Multazam CECZ, Mustofa A, Socha W, Andrianto, Martini S, et al. The 30 years of shifting in the Indonesian cardiovascular burden – analysis of the Global Burden of Disease Study. J Epidemiol Glob Health. 2024;14(1):193–212. doi:10.1007/s44197-024-00187-8</li>
+      <li>Kementerian Kesehatan RI. Keputusan Menteri Kesehatan Nomor HK.01.07/MENKES/876/2026 tentang Pedoman Nasional Pelayanan Klinis Tata Laksana Sindrom Koroner Akut. Jakarta: Kemenkes RI; 2026.</li>
+      <li>Byrne RA, Rossello X, Coughlan JJ, Barbato E, Berry C, Chieffo A, et al. 2023 ESC Guidelines for the management of acute coronary syndromes. Eur Heart J. 2023. doi:10.1093/eurheartj/ehad191</li>
+      <li>Thygesen K, Alpert JS, Jaffe AS, Chaitman BR, Bax JJ, Morrow DA, et al. Fourth universal definition of myocardial infarction (2018). Eur Heart J. 2019;40(3):237–69. doi:10.1093/eurheartj/ehy462</li>
+      <li>GBD 2023 Cardiovascular Diseases and Risks Collaborators. Global, regional, and national burden of cardiovascular diseases and risk factors in 204 countries and territories, 1990–2023. J Am Coll Cardiol. 2025;86(22):2167–243. doi:10.1016/j.jacc.2025.08.015</li>
+      <li>Kementerian Kesehatan RI. Kenali gejala jantung sejak dini [Internet]. Jakarta: Kemenkes RI; 2024 Sep 23 [dikutip 29 Nov 2026]. Tersedia dari: https://kemkes.go.id/id/kenali-gejala-jantung-sejak-dini</li>
+      <li>Badan Kebijakan Pembangunan Kesehatan. Survei Kesehatan Indonesia (SKI) 2023 dalam angka. Jakarta: Kemenkes RI; 2024. Tersedia dari: https://www.badankebijakan.kemkes.go.id/ski2023-dalam-angka/</li>
+      <li>Prasetya I, Hakim DI, Anjarwani S, Bagaswoto HP, Muzakkir AF, Habib F, et al. Comparative predictive value of APACHE-II, SAPS-II and GRACE scores for mortality in acute coronary syndrome (ACS) patients: evidence from Indonesia intensive cardiovascular care unit registry. Narra J. 2025;5(1):e1911. doi:10.52225/narra.v5i1.1911</li>
+      <li>Dharma S, Juzar DA, Firdaus I, Soerianata S, Wardeh AJ, Jukema JW. Acute myocardial infarction system of care in the third world. Neth Heart J. 2012;20(6):254–9. doi:10.1007/s12471-012-0259-9</li>
+      <li>Dharma S, Andriantoro H, Purnawan I, Dakota I, Basalamah F, Hartono B, et al. Characteristics, treatment and in-hospital outcomes of patients with STEMI in a metropolitan area of a developing country: an initial report of the extended Jakarta Acute Coronary Syndrome registry. BMJ Open. 2016;6(8):e012193. doi:10.1136/bmjopen-2016-012193</li>
+      <li>Turu’ Allo IJ, Pramudyo M, Akbar MR. Anemia, hyperglycemia, and reduced left ventricular ejection fraction improve the GRACE score’s predictability for in-hospital mortality in acute coronary syndrome. Open Access Emerg Med. 2025;17:67–83. doi:10.2147/OAEM.S493878</li>
+      <li>Badan Kebijakan Pembangunan Kesehatan. Prevalensi, dampak, serta upaya pengendalian hipertensi &amp; diabetes di Indonesia (Factsheet SKI 2023). Jakarta: Kemenkes RI; 2024. Tersedia dari: https://repository.badankebijakan.kemkes.go.id/5536/1/07%20factsheet%20PTM_bahasa.pdf</li>
+      <li>Kementerian Kesehatan RI. Bukan soal penampilan, obesitas berkaitan dengan kualitas hidup [Internet]. Jakarta: Kemenkes RI; 2026 Mei 8 [dikutip 29 Nov 2026]. Tersedia dari: https://kemkes.go.id/id/bukan-soal-penampilan-obesitas-berkaitan-dengan-kualitas-hidup</li>
+      <li>Badan Pusat Statistik. Persentase penduduk usia 15 tahun ke atas yang merokok dalam sebulan terakhir menurut provinsi dan kelompok umur, 2023 [Internet]. Jakarta: BPS; 2024 [dikutip 29 Nov 2026]. Tersedia dari: https://www.bps.go.id</li>
+      <li>Jia H, Abtahian F, Aguirre AD, Lee S, Chia S, Lowe H, et al. In vivo diagnosis of plaque erosion and calcified nodule in patients with acute coronary syndrome by intravascular optical coherence tomography. J Am Coll Cardiol. 2013. doi:10.1016/j.jacc.2013.05.071</li>
+      <li>Smyth A, O’Donnell M, Lamelas P, Teo K, Rangarajan S, Yusuf S. Physical activity and anger or emotional upset as triggers of acute myocardial infarction: the INTERHEART study. Circulation. 2016;134(15):1059–67. doi:10.1161/CIRCULATIONAHA.116.023142</li>
+      <li>Arnett DK, Blumenthal RS, Albert MA, Buroker AB, Goldberger ZD, Hahn EJ, et al. 2019 ACC/AHA Guideline on the primary prevention of cardiovascular disease. Circulation. 2019;140. doi:10.1161/CIR.0000000000000678</li>
+      <li>Yusuf S, Hawken S, Ounpuu S, Dans T, Avezum A, Lanas F, et al. Effect of potentially modifiable risk factors associated with myocardial infarction in 52 countries (the INTERHEART study): case-control study. Lancet. 2004;364(9438):937–52. doi:10.1016/S0140-6736(04)17018-9</li>
+      <li>Cappuccio FP, Cooper D, D’Elia L, Strazzullo P, Miller MA. Sleep duration predicts cardiovascular outcomes: a systematic review and meta-analysis of prospective studies. Eur Heart J. 2011;32(12). doi:10.1093/eurheartj/ehr007</li>
+      <li>Ding M, Bhupathiraju SN, Satija A, van Dam RM, Hu FB. Long-term coffee consumption and risk of cardiovascular disease: a systematic review and a dose-response meta-analysis of prospective cohort studies. Circulation. 2014;129. doi:10.1161/CIRCULATIONAHA.113.00592</li>
+    </ol>
+  </div>
 </section>
 
 <script>
