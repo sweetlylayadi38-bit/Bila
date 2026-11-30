@@ -146,6 +146,32 @@
   .check .bx { flex: 0 0 46px; height: 46px; border: 5px solid var(--ink); background: var(--teal); color: var(--paper2);
     display: flex; align-items: center; justify-content: center; font-family: "Archivo Black", sans-serif; font-size: 26px; }
 
+  /* ---------- mindmap ---------- */
+  .mindmap { padding: 10vh 8vw 14vh; }
+  .mm { display: grid; grid-template-columns: 1fr minmax(180px, 0.62fr) 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "a c b" "d c e"; gap: 40px 64px; margin-top: 40px; align-items: stretch; }
+  .mm-hub { grid-area: c; position: relative; display: flex; align-items: center; }
+  .mm-hub::before, .mm-hub::after { content: ""; position: absolute; top: calc(25% - 10px); bottom: calc(25% - 16px); width: 6px; background: var(--ink); }
+  .mm-hub::before { left: -35px; } .mm-hub::after { right: -35px; }
+  .mm-core { position: relative; width: 100%; background: var(--red); color: var(--paper2); border: 6px solid var(--ink); box-shadow: 12px 12px 0 var(--ink);
+    padding: 28px 20px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: clamp(22px, 2.4vw, 40px); line-height: 1.05; }
+  .mm-core small { display: block; margin-top: 10px; font-family: "Space Mono", monospace; font-size: clamp(12px, 1vw, 16px); letter-spacing: 0.08em; color: var(--mustard); }
+  .mm-br { position: relative; background: var(--paper2); border: 5px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 0 0 18px; }
+  .mm-br::after { content: ""; position: absolute; top: 50%; width: 38px; height: 6px; background: var(--ink); }
+  .mm-l::after { right: -38px; } .mm-r::after { left: -38px; }
+  .mm-core::before, .mm-core::after { content: ""; position: absolute; top: calc(50% - 3px); width: 35px; height: 6px; background: var(--ink); }
+  .mm-core::before { left: -41px; } .mm-core::after { right: -41px; }
+  .mm-br h4 { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--mustard); border-bottom: 5px solid var(--ink);
+    font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: clamp(18px, 1.6vw, 28px); }
+  .mm-br h4 span { font-family: "Space Mono", monospace; font-size: 0.8em; color: var(--red); }
+  .mm-br ul { list-style: none; padding: 14px 18px 0; display: flex; flex-direction: column; gap: 10px; }
+  .mm-br li { position: relative; padding-left: 22px; font-size: clamp(14px, 1.05vw, 18px); line-height: 1.4; }
+  .mm-br li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 10px; height: 10px; background: var(--teal); border: 2px solid var(--ink); }
+  .mm-br li b { color: var(--red); }
+  @media (max-width: 860px) {
+    .mm { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "c" "a" "b" "d" "e"; gap: 34px; }
+    .mm-br::after, .mm-hub::before, .mm-hub::after, .mm-core::before, .mm-core::after { display: none; }
+  }
+
   .outro .ref { margin-top: 34px; max-width: 900px; font-size: clamp(14px, 1.2vw, 18px); line-height: 1.5; color: var(--sepia); }
 </style>
 </head>
@@ -473,6 +499,60 @@
       <li>Cappuccio FP, Cooper D, D’Elia L, Strazzullo P, Miller MA. Sleep duration predicts cardiovascular outcomes: a systematic review and meta-analysis of prospective studies. Eur Heart J. 2011;32(12). doi:10.1093/eurheartj/ehr007</li>
       <li>Ding M, Bhupathiraju SN, Satija A, van Dam RM, Hu FB. Long-term coffee consumption and risk of cardiovascular disease: a systematic review and a dose-response meta-analysis of prospective cohort studies. Circulation. 2014;129. doi:10.1161/CIRCULATIONAHA.113.00592</li>
     </ol>
+  </div>
+</section>
+
+<!-- ================= MINDMAP ================= -->
+<section class="mindmap">
+  <div class="kicker">RANGKUMAN</div>
+  <div class="h1" style="font-size:clamp(40px,6vw,110px)">Mindmap SKA</div>
+  <div class="rule"></div>
+  <div class="mm">
+    <div class="mm-hub"><div class="mm-core">Sindrom Koroner Akut<small>SPEKTRUM ISKEMIA AKUT</small></div></div>
+
+    <div class="mm-br mm-l" style="grid-area:a">
+      <h4><span>01</span> Definisi</h4>
+      <ul>
+        <li>Spektrum: <b>STEMI</b>, <b>NSTEMI</b>, dan <b>APTS</b>; SKA ≠ infark miokard</li>
+        <li>APTS: iskemia akut tanpa nekrosis miokard</li>
+        <li><b>EKG</b> → diagnosis kerja; elevasi ST persisten = STEMI, reperfusi segera</li>
+        <li><b>Troponin</b> → diagnosis akhir: naik = NSTEMI, tidak naik = APTS/bukan SKA</li>
+        <li>Troponin sensitivitas tinggi menggeser sebagian APTS menjadi NSTEMI</li>
+      </ul>
+    </div>
+
+    <div class="mm-br mm-r" style="grid-area:b">
+      <h4><span>02</span> Epidemiologi</h4>
+      <ul>
+        <li>Dunia: PJK penyebab kematian no. 1, <b>9,5 juta</b> kematian (2023)</li>
+        <li>Indonesia: kematian kardiovaskular no. 2 setelah stroke</li>
+        <li>Prevalensi laki-laki ± 2× perempuan</li>
+        <li>JKN 2023: kardiovaskular <b>Rp22,8 T</b> dari Rp34,8 T katastropik</li>
+        <li>Registri Jakarta: <b>46%</b> STEMI tanpa reperfusi; mortalitas 9,1% vs 3,2% (PCI primer)</li>
+      </ul>
+    </div>
+
+    <div class="mm-br mm-l" style="grid-area:d">
+      <h4><span>03</span> Etiologi</h4>
+      <ul>
+        <li>Aterotrombosis (IM tipe 1) penyebab sebagian besar SKA</li>
+        <li>Fase kronis: disfungsi endotel → retensi LDL → inflamasi → plak</li>
+        <li>Fase akut: disrupsi plak → trombus</li>
+        <li>Ruptur <b>43,7%</b> · erosi <b>31%</b> · nodul kalsifikasi <b>7,9%</b></li>
+        <li>Oklusi total → STEMI; parsial/sementara → NSTE-ACS</li>
+      </ul>
+    </div>
+
+    <div class="mm-br mm-r" style="grid-area:e">
+      <h4><span>04</span> Faktor Risiko</h4>
+      <ul>
+        <li>Tidak dapat diubah: usia, laki-laki, riwayat keluarga prematur</li>
+        <li>INTERHEART: ApoB/ApoA1 <b>49,2%</b>, merokok <b>35,7%</b>, psikososial 32,5%</li>
+        <li>9 faktor modifikasi ≈ 90% risiko (L) dan 94% (P)</li>
+        <li>Pemicu akut: aktivitas berat OR 2,31; marah OR 2,44; keduanya OR 3,05</li>
+        <li>Faktor risiko membentuk plak, pemicu memecahkannya; cegah: TD, lipid, rokok</li>
+      </ul>
+    </div>
   </div>
 </section>
 
